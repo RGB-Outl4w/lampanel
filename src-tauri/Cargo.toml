@@ -1,0 +1,25 @@
+[package]
+name = "lampanel"
+version = "2.0.0"
+description = "ЛамПанель — учебная модель компьютера"
+edition = "2024"
+rust-version = "1.90"
+
+[lib]
+name = "lampanel_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.1", features = [] }
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+tauri = { version = "2.12.1", features = [] }
+# native file and message dialogs; gtk3 matches the GTK that Tauri already uses on Linux
+rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

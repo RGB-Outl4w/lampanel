@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+# recorded test data, not source
+test/*.json linguist-generated=true

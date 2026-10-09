@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ЛамПанель</title>
+  <meta name="description" content="Учебная модель компьютера, управляющего панелью лампочек">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23222'/%3E%3Ccircle cx='5' cy='5' r='2.2' fill='%23ffd23f'/%3E%3Ccircle cx='11' cy='5' r='2.2' fill='%23555'/%3E%3Ccircle cx='5' cy='11' r='2.2' fill='%23555'/%3E%3Ccircle cx='11' cy='11' r='2.2' fill='%23ffd23f'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>ЛамПанель</div>
+
+    <div class="group">
+      <button data-cmd="new" title="Новая программа (Ctrl+Alt+N)">Новая</button>
+      <button data-cmd="open" title="Открыть файл (Ctrl+O)">Открыть…</button>
+      <button data-cmd="save" title="Сохранить (Ctrl+S)">Сохранить</button>
+      <select id="examples" title="Примеры программ" aria-label="Примеры программ">
+        <option value="">Примеры…</option>
+      </select>
+    </div>
+
+    <div class="group run">
+      <button data-cmd="run" class="primary" title="Выполнить (F9)"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>Пуск</button>
+      <button data-cmd="stop" title="Остановить (Esc)"><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg></button>
+      <button data-cmd="step" title="Шаг, не заходя в подпрограммы (F8)"><svg viewBox="0 0 16 16"><path d="M2 9a6 6 0 0 1 11-3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 2v5h-5z"/><circle cx="8" cy="13" r="1.6"/></svg></button>
+      <button data-cmd="into" title="Шаг с заходом в подпрограмму (F7)"><svg viewBox="0 0 16 16"><path d="M8 1.5v8" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 7 8 11l3.5-4z"/><circle cx="8" cy="13.8" r="1.6"/></svg></button>
+      <button data-cmd="back" title="Отменить шаг (Ctrl+F8)"><svg viewBox="0 0 16 16"><path d="M14 9a6 6 0 0 0-11-3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 2v5h5z"/><circle cx="8" cy="13" r="1.6"/></svg></button>
+      <button data-cmd="cursor" title="Выполнить до строки с курсором (F4)"><svg viewBox="0 0 16 16"><path d="M2 3v10l6-5z"/><rect x="10" y="2.5" width="1.8" height="11"/></svg></button>
+      <button data-cmd="translate" title="Только трансляция (Ctrl+F9)">Трансляция</button>
+    </div>
+
+    <label class="speed" title="Скорость выполнения">
+      <span>Скорость</span>
+      <input type="range" id="speed" min="0" max="9" step="1">
+    </label>
+
+    <div class="group end">
+      <button data-cmd="big" title="Большая панель для проектора (F10)">Панель ⛶</button>
+      <button data-cmd="rom" title="Просмотр ПЗУ">ПЗУ</button>
+      <button data-cmd="help" title="Справка (F1)">Справка</button>
+      <button data-cmd="theme" title="Светлая / тёмная тема" aria-label="Тема">◐</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card ports-card">
+      <h2>Порты</h2>
+      <div id="ports" class="ports"></div>
+    </section>
+
+    <section class="card regs-card">
+      <h2>Регистры <small>щёлкните значение, чтобы изменить</small></h2>
+      <table id="regs" class="regs"></table>
+    </section>
+
+    <section class="card editor-card">
+      <h2>Программа <span id="file-name" class="muted"></span></h2>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <div class="code">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Текст программы"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="card dbg-card">
+      <h2>Отладчик</h2>
+      <div id="dbg" class="listing"></div>
+    </section>
+
+    <section class="card mem-card">
+      <h2>Данные в памяти</h2>
+      <div id="mem" class="listing"></div>
+    </section>
+  </main>
+
+  <footer id="status" class="status" role="status"></footer>
+
+  <div id="big" class="big" hidden>
+    <div id="big-ports" class="ports big-ports"></div>
+    <p class="muted">Esc или F10 — закрыть</p>
+  </div>
+
+  <dialog id="rom-dlg" class="dlg wide">
+    <header><h2>Подпрограммы ПЗУ</h2><button class="x" data-close aria-label="Закрыть">✕</button></header>
+    <div class="rom-body">
+      <ul id="rom-list" class="rom-list"></ul>
+      <div class="rom-view"><p id="rom-info" class="muted"></p><pre id="rom-code"></pre></div>
+    </div>
+    <footer>
+      <span id="rom-src" class="muted"></span>
+      <button data-cmd="rom-load">Загрузить ПЗУ из файла…</button>
+      <button data-cmd="rom-default">Встроенное ПЗУ</button>
+      <button data-cmd="rom-save">Сохранить программу как ПЗУ…</button>
+    </footer>
+  </dialog>
+
+  <dialog id="help-dlg" class="dlg wide">
+    <header><h2>Справка</h2><button class="x" data-close aria-label="Закрыть">✕</button></header>
+    <div id="help" class="help">
+      <p>«ЛамПанель» — учебная модель компьютера. Процессор с системой команд в духе PDP-11 управляет панелью из 8 рядов по 16 лампочек. Программа пишется на языке ассемблера, переводится в машинные коды и выполняется целиком или по шагам.</p>
+
+      <h3>Устройство компьютера</h3>
+      <table>
+        <tr><td>R0, R1, R2, R3</td><td>16-битные регистры общего назначения. Сохраняют значения между запусками — их можно задать заранее, щёлкнув по значению.</td></tr>
+        <tr><td>PC</td><td>счётчик команд — адрес следующей команды</td></tr>
+        <tr><td>SP</td><td>указатель стека; стек растёт от конца памяти (100) вниз</td></tr>
+        <tr><td>PS</td><td>флаги результата: N (отрицательный), Z (ноль), C (перенос), O (переполнение)</td></tr>
+        <tr><td>ОЗУ</td><td>256 байт, адреса 00–FF; программа и данные лежат в одной памяти</td></tr>
+        <tr><td>ПЗУ</td><td>системные подпрограммы с адреса 4000 (таблица адресов) и 4200 (код)</td></tr>
+        <tr><td>P0 … P7</td><td>порты: каждый управляет одним рядом лампочек, старший бит — левая лампочка</td></tr>
+      </table>
+
+      <h3>Запись программы</h3>
+      <p>Все числа — шестнадцатеричные (<code>mov 1F, R0</code>). Комментарий начинается с <code>;</code>. Метка — имя с двоеточием в отдельной строке (<code>loop:</code>). Регистр букв не важен. Программа должна заканчиваться командой <code>STOP</code>.</p>
+
+      <h3>Операнды</h3>
+      <table>
+        <tr><td>R1</td><td>значение регистра</td></tr>
+        <tr><td>12</td><td>число (только первый операнд)</td></tr>
+        <tr><td>(R1)</td><td>ячейка памяти, адрес которой в R1</td></tr>
+        <tr><td>(R1)+</td><td>то же, затем R1 увеличивается на 2 (для байтовых команд — на 1)</td></tr>
+        <tr><td>метка</td><td>ячейка памяти по адресу метки</td></tr>
+        <tr><td>@метка</td><td>адрес метки как число (только в <code>MOV @метка, Rx</code>)</td></tr>
+      </table>
+      <p>Результат записывается во второй операнд. Оба операнда не могут быть метками.</p>
+
+      <h3>Команды</h3>
+      <table>
+        <tr><th>Команда</th><th>Действие</th></tr>
+        <tr><td>NOP</td><td>ничего не делать</td></tr>
+        <tr><td>STOP</td><td>остановить программу</td></tr>
+        <tr><td>MOV a, b</td><td>b := a</td></tr>
+        <tr><td>ADD a, b</td><td>b := b + a</td></tr>
+        <tr><td>SUB a, b</td><td>b := b − a</td></tr>
+        <tr><td>MUL a, b</td><td>b := b · a (без знака; при выходе за 16 бит — флаги C и O)</td></tr>
+        <tr><td>DIV a, b</td><td>b := b div a (без знака, остаток отбрасывается)</td></tr>
+        <tr><td>CMP a, b</td><td>только флаги по разности a − b</td></tr>
+        <tr><td>AND / OR / XOR a, b</td><td>поразрядные «И», «ИЛИ», «исключающее ИЛИ»: b := b op a</td></tr>
+        <tr><td>NOT a</td><td>инверсия всех битов</td></tr>
+        <tr><td>SHL n, a / SHR n, a</td><td>логический сдвиг влево / вправо на n бит (1…10)</td></tr>
+        <tr><td>SAR n, a</td><td>арифметический сдвиг вправо (знак сохраняется)</td></tr>
+        <tr><td>ROL n, a / ROR n, a</td><td>циклический сдвиг влево / вправо</td></tr>
+        <tr><td>RCL n, a / RCR n, a</td><td>циклический сдвиг через бит переноса C</td></tr>
+        <tr><td>MOVB, CMPB</td><td>то же для байтов; MOVB в регистр расширяет знак байта</td></tr>
+        <tr><td>SHLB … RCRB</td><td>сдвиги младшего байта; старший байт не меняется</td></tr>
+        <tr><td>SWAPB a</td><td>поменять местами байты слова</td></tr>
+        <tr><td>JMP метка</td><td>безусловный переход</td></tr>
+        <tr><td>JZ / JNZ</td><td>переход, если результат равен / не равен нулю</td></tr>
+        <tr><td>JL / JGE</td><td>переход, если результат &lt; 0 / ≥ 0 (флаг N)</td></tr>
+        <tr><td>JG / JLE</td><td>переход, если результат &gt; 0 / ≤ 0</td></tr>
+        <tr><td>CALL метка</td><td>вызов подпрограммы (адрес возврата — в стек)</td></tr>
+        <tr><td>RET, RET n</td><td>возврат; RET n ещё и снимает со стека n байт</td></tr>
+        <tr><td>SYSTEM n</td><td>вызов подпрограммы ПЗУ номер n</td></tr>
+        <tr><td>PUSH a / POP a</td><td>записать в стек / снять со стека</td></tr>
+        <tr><td>MOV SP, Rx / MOV Rx, SP</td><td>чтение и запись указателя стека</td></tr>
+        <tr><td>IN Pn, a / OUT a, Pn</td><td>чтение / запись порта; номер порта можно взять из регистра: <code>OUT R0, (R2)</code></td></tr>
+        <tr><td>DATA 1234 / DATA "текст"</td><td>слово или строка в памяти</td></tr>
+      </table>
+      <p>Сдвиги меняют только флаг C. MOV, логические команды, IN, OUT и POP сбрасывают C и O.</p>
+
+      <h3>Подпрограммы ПЗУ</h3>
+      <table>
+        <tr><td>0</td><td>погасить все лампочки</td></tr><tr><td>1</td><td>зажечь все лампочки</td></tr>
+        <tr><td>2</td><td>записать R0 во все порты</td></tr><tr><td>3, 4</td><td>прокрутить панель вниз, вверх</td></tr>
+        <tr><td>5</td><td>вывести 8 слов с адреса R0</td></tr><tr><td>6</td><td>инверсия панели</td></tr>
+        <tr><td>7, 8, 9</td><td>AND, OR, XOR всех портов с R1</td></tr>
+        <tr><td>A, B, C, D, E</td><td>SHL, SHR, ROL, ROR, SAR всех портов на R1 бит</td></tr>
+        <tr><td>F</td><td>деление с остатком: R0 := R0 div R1, R1 := R0 mod R1</td></tr>
+        <tr><td>10</td><td>цифра R0 в позиции R1 (0–2, справа налево)</td></tr>
+        <tr><td>11</td><td>число R0 в системе с основанием R1</td></tr>
+        <tr><td>12, 13</td><td>число R0 в десятичной, шестнадцатеричной системе</td></tr>
+      </table>
+      <p>Кнопка «ПЗУ» показывает коды всех подпрограмм. Туда же можно загрузить свой файл <code>.rom</code> (подходит и <code>lampanel.rom</code> из оригинальной программы), а свою отлаженную подпрограмму — сохранить в формате ПЗУ.</p>
+
+      <h3>Клавиши</h3>
+      <table>
+        <tr><td><kbd>F9</kbd></td><td>выполнить (продолжить)</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>F9</kbd></td><td>только трансляция</td></tr>
+        <tr><td><kbd>F8</kbd></td><td>шаг; подпрограмма выполняется целиком</td></tr>
+        <tr><td><kbd>F7</kbd></td><td>шаг с заходом в подпрограмму</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>F8</kbd></td><td>отменить шаг</td></tr>
+        <tr><td><kbd>F4</kbd></td><td>выполнить до строки с курсором</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>остановить</td></tr>
+        <tr><td><kbd>F10</kbd></td><td>большая панель для проектора</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>0</kbd> … <kbd>6</kbd></td><td>изменить R0–R3, PC, SP, PS</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>открыть, сохранить (<kbd>Shift</kbd> — сохранить как)</td></tr>
+      </table>
+      <p class="muted">Щелчок по лампочке меняет бит порта. Файлы сохраняются в кодировке Windows-1251, как у исходной программы; открываются файлы в Windows-1251 и UTF-8.</p>
+      <p class="muted">По мотивам программы К.Ю. Полякова «ЛамПанель» (kpolyakov.spb.ru). Новая реализация, совместимая по машинным кодам и формату ПЗУ.</p>
+    </div>
+  </dialog>
+
+  <input type="file" id="file-in" accept=".asm,.txt,.rom" hidden>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

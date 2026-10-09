@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# the downloaded original program: used only by local tests, never published
+original/
+# local editor settings
+.vscode/
+.DS_Store

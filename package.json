@@ -1,0 +1,25 @@
+{
+  "name": "lampanel",
+  "private": true,
+  "version": "2.0.0",
+  "description": "ЛамПанель 2 — educational computer model with a lamp panel (cross-platform remake)",
+  "license": "UNLICENSED",
+  "repository": "github:RGB-Outl4w/lampanel",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node -e \"require('fs').copyFileSync('dist/index.html', 'dist/lampanel.html')\"",
+    "tauri": "tauri",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.1",
+    "@types/node": "^24.19.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}
