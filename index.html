@@ -9,7 +9,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <div class="brand"><span class="logo" aria-hidden="true"></span>ЛамПанель</div>
+    <a class="brand" href="https://kpolyakov.spb.ru/prog/lamp.htm" target="_blank" rel="noopener" title="Автор программы «ЛамПанель» — К.Ю. Поляков"><span class="logo" aria-hidden="true"></span>ЛамПанель</a>
 
     <div class="group">
       <button data-cmd="new" title="Новая программа (Ctrl+Alt+N)">Новая</button>
@@ -92,7 +92,8 @@
     <footer>
       <span id="rom-src" class="muted"></span>
       <button data-cmd="rom-load">Загрузить ПЗУ из файла…</button>
-      <button data-cmd="rom-default">Встроенное ПЗУ</button>
+      <button data-cmd="rom-original">ПЗУ К.Ю. Полякова</button>
+      <button data-cmd="rom-new">Новое ПЗУ</button>
       <button data-cmd="rom-save">Сохранить программу как ПЗУ…</button>
     </footer>
   </dialog>
@@ -100,6 +101,7 @@
   <dialog id="help-dlg" class="dlg wide">
     <header><h2>Справка</h2><button class="x" data-close aria-label="Закрыть">✕</button></header>
     <div id="help" class="help">
+      <p class="credit">Автор программы «ЛамПанель» — <b>Константин Юрьевич Поляков</b>, <a href="https://kpolyakov.spb.ru/prog/lamp.htm" target="_blank" rel="noopener">kpolyakov.spb.ru</a>. Эта версия опубликована с его разрешения; ПЗУ и примеры оригинальной программы включены с согласия автора.</p>
       <p>«ЛамПанель» — учебная модель компьютера. Процессор с системой команд в духе PDP-11 управляет панелью из 8 рядов по 16 лампочек. Программа пишется на языке ассемблера, переводится в машинные коды и выполняется целиком или по шагам.</p>
 
       <h3>Устройство компьютера</h3>
@@ -173,7 +175,7 @@
         <tr><td>11</td><td>число R0 в системе с основанием R1</td></tr>
         <tr><td>12, 13</td><td>число R0 в десятичной, шестнадцатеричной системе</td></tr>
       </table>
-      <p>Кнопка «ПЗУ» показывает коды всех подпрограмм. Туда же можно загрузить свой файл <code>.rom</code> (подходит и <code>lampanel.rom</code> из оригинальной программы), а свою отлаженную подпрограмму — сохранить в формате ПЗУ.</p>
+      <p>По умолчанию работает ПЗУ из оригинальной программы К.Ю. Полякова. Кнопка «ПЗУ» показывает коды всех подпрограмм; там же можно переключиться на новое ПЗУ (те же подпрограммы, написанные заново), загрузить свой файл <code>.rom</code> или сохранить отлаженную подпрограмму в формате ПЗУ.</p>
 
       <h3>Клавиши</h3>
       <table>
@@ -189,7 +191,7 @@
         <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>открыть, сохранить (<kbd>Shift</kbd> — сохранить как)</td></tr>
       </table>
       <p class="muted">Щелчок по лампочке меняет бит порта. Файлы сохраняются в кодировке Windows-1251, как у исходной программы; открываются файлы в Windows-1251 и UTF-8.</p>
-      <p class="muted">По мотивам программы К.Ю. Полякова «ЛамПанель» (kpolyakov.spb.ru). Новая реализация, совместимая по машинным кодам и формату ПЗУ.</p>
+      <p class="muted">Новая реализация «ЛамПанели», совместимая с оригинальной программой по машинным кодам и формату ПЗУ. Исходный код: <a href="https://github.com/RGB-Outl4w/lampanel" target="_blank" rel="noopener">github.com/RGB-Outl4w/lampanel</a>.</p>
     </div>
   </dialog>
 

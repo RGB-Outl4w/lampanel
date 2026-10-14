@@ -47,10 +47,19 @@ fn ask(message: String) -> bool {
         == rfd::MessageDialogResult::Yes
 }
 
+/// Opens a web link in the default browser (only https, so a page cannot launch local files).
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("only https links can be opened".into());
+    }
+    open::that_detached(&url).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![open_file, save_file, ask])
+        .invoke_handler(tauri::generate_handler![open_file, save_file, ask, open_url])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

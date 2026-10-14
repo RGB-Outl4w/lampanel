@@ -17,6 +17,7 @@ serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2.12.1", features = [] }
 # native file and message dialogs; gtk3 matches the GTK that Tauri already uses on Linux
 rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
+open = "5"
 
 [profile.release]
 codegen-units = 1

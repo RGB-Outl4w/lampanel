@@ -2,8 +2,8 @@
   "name": "lampanel",
   "private": true,
   "version": "2.0.0",
-  "description": "ЛамПанель 2 — educational computer model with a lamp panel (cross-platform remake)",
-  "license": "UNLICENSED",
+  "description": "ЛамПанель — educational computer model with a lamp panel, cross-platform version",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "repository": "github:RGB-Outl4w/lampanel",
   "type": "module",
   "engines": {

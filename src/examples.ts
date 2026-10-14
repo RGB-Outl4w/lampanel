@@ -227,3 +227,30 @@ next:
 `,
   },
 ];
+
+/** Examples from the original program by K. Yu. Polyakov, kept in src/polyakov/examples with his permission. */
+export const POLYAKOV_EXAMPLES: { file: string; name: string; loop?: boolean }[] = [
+  { file: 'simplest.asm', name: 'Простейшая программа' },
+  { file: 'reg-ports.asm', name: 'Регистры и порты' },
+  { file: 'e97.asm', name: 'Надпись «E97»' },
+  { file: 'ariphmetics.asm', name: 'Арифметика' },
+  { file: 'mul-by-16-loop.asm', name: 'Умножение сложением в цикле' },
+  { file: 'log-oper.asm', name: 'Логические операции' },
+  { file: 'shifts.asm', name: 'Сдвиги' },
+  { file: 'loop-ror.asm', name: 'Цикл с циклическим сдвигом' },
+  { file: 'infinite-loop.asm', name: 'Бесконечный цикл', loop: true },
+  { file: 'back-count.asm', name: 'Обратный отсчёт' },
+  { file: 'stack.asm', name: 'Стек: обмен регистров' },
+  { file: 'call-div-mod.asm', name: 'Подпрограмма: деление с остатком' },
+  { file: 'call-proc-stack.asm', name: 'Параметр через стек' },
+  { file: 'reg-reverse.asm', name: 'Перестановка битов в обратном порядке' },
+  { file: 'invert-screen.asm', name: 'Инверсия экрана' },
+  { file: 'call-system-logic.asm', name: 'ПЗУ: логические операции с панелью' },
+  { file: 'call-system-shifts.asm', name: 'ПЗУ: сдвиги панели' },
+  { file: 'loop-shift-screen.asm', name: 'Сдвиг картинки (Е.А. Ерёмин)' },
+  { file: 'array-mul-2.asm', name: 'Массив: умножение на 2' },
+  { file: 'array-to-low-reg.asm', name: 'Строка: строчные буквы' },
+  { file: 'array-change-reg.asm', name: 'Строка: смена регистра букв' },
+  { file: 'bit-font.asm', name: 'Свой шрифт: вывод цифр' },
+  { file: 'self-modified.asm', name: 'Самомодифицирующаяся программа' },
+];

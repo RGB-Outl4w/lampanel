@@ -2,7 +2,8 @@ import './style.css';
 import { Machine, CpuError, N, Z, C, O, RAM_SIZE, ROM_BASE } from './cpu.ts';
 import { assemble, buildRom, decode1251, decodeText, disasm1, disasmRange, encode1251, formatRom, hex, parseRom, type AsmResult, type RomRoutine } from './asm.ts';
 import { buildDefaultRom } from './rom.ts';
-import { EXAMPLES } from './examples.ts';
+import { EXAMPLES, POLYAKOV_EXAMPLES, type Example } from './examples.ts';
+import POLYAKOV_ROM from './polyakov/lampanel.rom?raw';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const store = {
@@ -19,6 +20,15 @@ const ask = (q: string): Promise<boolean> => (tauri ? tauri.invoke<boolean>('ask
 const m = new Machine();
 let rom: RomRoutine[] = [];
 let romName = '';
+// two ROMs are built in: the original one by K. Yu. Polyakov (default) and one written from scratch
+const BUILTIN_ROMS: Record<string, { name: string; load: () => RomRoutine[] }> = {
+  original: { name: 'ПЗУ К.Ю. Полякова (из оригинальной программы)', load: () => parseRom(POLYAKOV_ROM) },
+  new: { name: 'Новое ПЗУ (написано заново)', load: buildDefaultRom },
+};
+function useBuiltinRom(kind: string) {
+  const b = BUILTIN_ROMS[kind] ?? BUILTIN_ROMS.original;
+  useRom(b.load(), b.name);
+}
 function useRom(routines: RomRoutine[], name: string) {
   m.loadRom(buildRom(routines));
   rom = routines;
@@ -27,9 +37,9 @@ function useRom(routines: RomRoutine[], name: string) {
 function loadSavedRom() {
   const text = store.get('rom'), name = store.get('romName');
   if (text && name) {
-    try { useRom(parseRom(text), name); return; } catch { store.set('rom', null); }
+    try { useRom(parseRom(text), `ПЗУ из файла ${name}`); return; } catch { store.set('rom', null); }
   }
-  useRom(buildDefaultRom(), '');
+  useBuiltinRom(store.get('romBuiltin') ?? 'original');
 }
 loadSavedRom();
 
@@ -495,13 +505,8 @@ const commands: Record<string, () => void> = {
   },
   rom: openRom,
   'rom-load': () => void loadRomFile(),
-  'rom-default'() {
-    useRom(buildDefaultRom(), '');
-    store.set('rom', null); store.set('romName', null);
-    asm = null; m.halted = true;
-    openRom();
-    status('Загружено встроенное ПЗУ', 'ok');
-  },
+  'rom-original': () => switchBuiltinRom('original'),
+  'rom-new': () => switchBuiltinRom('new'),
   'rom-save': () => void saveAsRom(),
   help() { ($('help-dlg') as HTMLDialogElement).showModal(); },
   theme() {
@@ -514,6 +519,8 @@ const commands: Record<string, () => void> = {
 };
 
 document.addEventListener('click', (e) => {
+  const link = (e.target as HTMLElement).closest('a[href^="https://"]') as HTMLAnchorElement | null;
+  if (link && tauri) { e.preventDefault(); void tauri.invoke('open_url', { url: link.href }); return; } // desktop app: open in the browser
   const b = (e.target as HTMLElement).closest('[data-cmd]') as HTMLElement | null;
   if (b) commands[b.dataset.cmd!]?.();
   const close = (e.target as HTMLElement).closest('[data-close]');
@@ -646,7 +653,7 @@ async function loadRomFile() {
     const text = decodeText(f.bytes);
     const routines = parseRom(text);
     if (!routines.length) throw new Error('В файле нет подпрограмм');
-    useRom(routines, f.name);
+    useRom(routines, `ПЗУ из файла ${f.name}`);
     store.set('rom', text);
     store.set('romName', f.name);
     asm = null; m.halted = true;
@@ -657,12 +664,20 @@ async function loadRomFile() {
   }
 }
 
+function switchBuiltinRom(kind: string) {
+  useBuiltinRom(kind);
+  store.set('rom', null); store.set('romName', null); store.set('romBuiltin', kind);
+  asm = null; m.halted = true;
+  openRom();
+  status(`Загружено: ${romName}`, 'ok');
+}
+
 // ---------- ROM viewer ----------
 function openRom() {
   const dlg = $('rom-dlg') as HTMLDialogElement;
   const list = $('rom-list');
   list.innerHTML = rom.map((r, i) => `<li data-i="${i}"><b>${hex(i, 2)}</b> ${esc(r.name || 'без названия')}</li>`).join('');
-  $('rom-src').textContent = romName ? `ПЗУ из файла ${romName}` : 'Встроенное ПЗУ';
+  $('rom-src').textContent = romName;
   const show = (i: number) => {
     list.querySelectorAll('li').forEach((li) => li.classList.toggle('sel', li.dataset.i === String(i)));
     const r = rom[i];
@@ -681,9 +696,21 @@ function openRom() {
 
 // ---------- examples ----------
 const exSel = $<HTMLSelectElement>('examples');
-EXAMPLES.forEach((ex, i) => exSel.add(new Option(ex.name, String(i))));
+const polyakovSources = import.meta.glob('./polyakov/examples/*.asm', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const examples: Example[] = [
+  ...EXAMPLES,
+  ...POLYAKOV_EXAMPLES.map((e) => ({ name: e.name, code: polyakovSources[`./polyakov/examples/${e.file}`], loop: e.loop })),
+];
+const addGroup = (label: string, from: number, to: number) => {
+  const g = document.createElement('optgroup');
+  g.label = label;
+  for (let i = from; i < to; i++) g.append(new Option(examples[i].name, String(i)));
+  exSel.append(g);
+};
+addGroup('Новые примеры', 0, EXAMPLES.length);
+addGroup('Примеры К.Ю. Полякова', EXAMPLES.length, examples.length);
 exSel.onchange = async () => {
-  const ex = EXAMPLES[+exSel.value];
+  const ex = examples[+exSel.value];
   exSel.value = '';
   if (!ex) return;
   if (unsaved() && !(await ask('Текущая программа не сохранена. Открыть пример?'))) return;

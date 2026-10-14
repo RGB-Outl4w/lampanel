@@ -2,19 +2,21 @@
 
 <img src="src-tauri/icons/128x128.png" width="96" alt="">
 
-# ЛамПанель 2
+# ЛамПанель
 
 **An educational computer that drives a panel of lamps: write assembly, run it step by step, and watch the bits light up.**
 
-A modern, cross-platform remake of K. Polyakov's classic Russian school program [«ЛамПанель»](https://kpolyakov.spb.ru/prog/lamp.htm).
-It is compatible with the original's machine codes, so existing programs and ROM files still work.
+A modern, cross-platform version of [«ЛамПанель»](https://kpolyakov.spb.ru/prog/lamp.htm), the school program by
+**K. Yu. Polyakov**, published with the author's permission. It runs the original's machine codes, ROM and examples unchanged.
+
+[**▶ Open in the browser**](https://rgb-outl4w.github.io/lampanel/) · [**⬇ Download**](https://github.com/RGB-Outl4w/lampanel/releases/latest)
 
 [![CI](https://github.com/RGB-Outl4w/lampanel/actions/workflows/ci.yml/badge.svg)](https://github.com/RGB-Outl4w/lampanel/actions/workflows/ci.yml)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Web-4d8bf5)
 ![Tauri](https://img.shields.io/badge/desktop-Tauri%202-24c8db)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)](LICENSE.md)
 
-<img src="docs/screenshot.png" alt="ЛамПанель 2: lamp panel, registers, program editor, debugger and memory view" width="900">
+<img src="docs/screenshot.png" alt="ЛамПанель: lamp panel, registers, program editor, debugger and memory view" width="900">
 
 </div>
 
@@ -45,13 +47,14 @@ Students write programs in a PDP-11-style assembly language, translate them to m
 codes, and run them all at once or one instruction at a time. They watch the registers,
 the memory and the lamps change.
 
-The original is a Windows-only Delphi program. Version 2 runs everywhere: as a desktop app
-on Windows, macOS and Linux, or as a single HTML file in any browser.
+The original is a Windows-only Delphi program. This version runs everywhere: as a desktop
+app on Windows, macOS and Linux, or in any browser.
 
 ## Features
 
-- 🧠 **The same machine.** Same instruction set, encodings, flag behaviour and ROM
-  routines, checked against the original program (see [compatibility](#compatibility-with-the-original)).
+- 🧠 **The same machine.** Same instruction set, encodings and flag behaviour as the original.
+  It uses the original ROM and is checked against the original program (see
+  [compatibility](#compatibility-with-the-original)).
 - ▶️ **Debugging.**
   - Run, step over, step into, undo a step, run to the cursor.
   - Adjustable speed; ROM routines run at full speed.
@@ -66,20 +69,30 @@ on Windows, macOS and Linux, or as a single HTML file in any browser.
   - The memory view highlights changed bytes, the PC and the stack top.
 - 📦 **ROM viewer.**
   - Browse the system routines with their machine codes.
-  - Load any `.rom` file, including the original `lampanel.rom`.
+  - Switch between the original ROM and a newly written one, or load any `.rom` file.
   - Save your own routine in ROM format.
 - 💾 **Files.**
   - Opens the original's `.asm` files (Windows-1251) and UTF-8 files.
   - Saves in Windows-1251, so the old program can still read them.
   - Your work is autosaved.
 - 🌗 **Themes and layout.** Light and dark themes; the layout adapts to phones and tablets.
-- 📚 **Built in.** 14 examples and a reference (<kbd>F1</kbd>), all in Russian.
+- 📚 **Built in.** The 23 example programs of the original, 14 new ones, and a reference
+  (<kbd>F1</kbd>), all in Russian.
 
 ## Getting started
 
-### Download
+### In the browser
 
-Installers come from the [Releases](https://github.com/RGB-Outl4w/lampanel/releases) page.
+Open **https://rgb-outl4w.github.io/lampanel/**. It works in any modern browser,
+including on Chromebooks and tablets.
+
+For a copy that needs no internet at all, download `lampanel.html` from the
+[latest release](https://github.com/RGB-Outl4w/lampanel/releases/latest). It is one
+self-contained file you can open from a USB stick or put on a school web server.
+
+### Desktop app
+
+Installers are on the [Releases](https://github.com/RGB-Outl4w/lampanel/releases) page.
 
 | System | File | How to start |
 |--------|------|--------------|
@@ -88,7 +101,6 @@ Installers come from the [Releases](https://github.com/RGB-Outl4w/lampanel/relea
 | **Linux, any distro** | `Lampanel_x.y.z_amd64.AppImage` | `chmod +x Lampanel_*.AppImage && ./Lampanel_*.AppImage` |
 | **Debian / Ubuntu** | `Lampanel_x.y.z_amd64.deb` | `sudo apt install ./Lampanel_*.deb` |
 | **Fedora** | `Lampanel-x.y.z-1.x86_64.rpm` | `sudo dnf install ./Lampanel-*.rpm` |
-| **Any browser** | `lampanel.html` | Double-click it. Nothing to install, works offline, fits on a USB stick. |
 
 > [!NOTE]
 > The macOS build is not signed, so macOS blocks it the first time. Open
@@ -98,20 +110,6 @@ Installers come from the [Releases](https://github.com/RGB-Outl4w/lampanel/relea
 > [!TIP]
 > On Windows the app uses WebView2. Windows 10 and 11 already include it, and the
 > installer adds it if it is missing.
-
-### Make a release
-
-Push a version tag. [`release.yml`](.github/workflows/release.yml) builds installers for
-all three systems on GitHub Actions. It creates a **draft** release with the installers
-and `lampanel.html`; review the draft and publish it.
-
-```bash
-git tag v2.0.0
-```
-
-```bash
-git push origin v2.0.0
-```
 
 ## Keyboard shortcuts
 
@@ -193,8 +191,23 @@ Installers land in `src-tauri/target/release/bundle/`.
 
 The stack is TypeScript with no UI framework, built by Vite into one HTML file
 (`vite-plugin-singlefile`). Tauri 2 provides the desktop shell. In the desktop app, file
-open/save and the "save changes?" questions use native dialogs (`src-tauri/src/lib.rs`).
-Tests use Node's built-in test runner.
+open/save, the "save changes?" questions and web links use native OS functions
+(`src-tauri/src/lib.rs`). Tests use Node's built-in test runner.
+
+**Publishing.** Every push to `main` deploys the web version to GitHub Pages
+([`ci.yml`](.github/workflows/ci.yml)). A version tag builds the installers for all three
+systems ([`release.yml`](.github/workflows/release.yml)). It creates a **draft** release
+with the installers and `lampanel.html`; review the draft and publish it. Before tagging,
+set the new version in `package.json` and `src-tauri/tauri.conf.json`; the installer
+file names come from it.
+
+```bash
+git tag v2.0.1
+```
+
+```bash
+git push origin v2.0.1
+```
 
 ## Project layout
 
@@ -202,31 +215,33 @@ Tests use Node's built-in test runner.
 src/
   cpu.ts          processor, memory, ports, step undo
   asm.ts          assembler, disassembler, .rom format, Windows-1251 helpers
-  rom.ts          built-in ROM, written from scratch in the app's own assembly
-  examples.ts     example programs
+  rom.ts          the newly written alternative ROM
+  examples.ts     example programs and titles
   main.ts         user interface
   style.css
+  polyakov/       ROM and examples of the original program (© K. Yu. Polyakov, with permission)
 index.html        page layout and the built-in reference
 src-tauri/        desktop wrapper: window config, icons, native dialogs
-test/             compatibility tests and recorded data from the original
-.github/workflows ci.yml (tests + build), release.yml (installers for all OSes)
+test/             compatibility tests and data recorded from the original
+.github/workflows ci.yml (tests, build, Pages), release.yml (installers for all OSes)
 ```
 
 ## Compatibility with the original
 
 The instruction encoding and behaviour were reverse-engineered from the original's ROM
-file and by driving `lampanel.exe` (2024 build) from a script. The tests in `test/` check
-this implementation against that recorded data.
+file and by running `lampanel.exe` (2024 build) from a script, without decompiling it.
+The tests in `test/` check this implementation against that recorded data.
 
-- **Machine codes are byte-identical.** All 23 example programs that ship with the
-  original translate to the same memory image. Like the original, normal translation uses
-  absolute addresses (`xC0D` jumps, `9D0D` calls, operand mode E). "Save as ROM" produces
-  relocatable code (`xD0D`, `9D1D`, modes C/F).
-- **Execution matches.** 573 runs were recorded from the original: registers, flags, SP,
-  ports and RAM after each run. 546 replay identically in full. Runtime errors happen in
-  the same places. The rest are the fixes listed below.
-- **ROM files load.** The original `lampanel.rom` runs and draws exactly the same panel
-  images.
+- **Machine codes are byte-identical.** All 23 example programs of the original translate
+  to the same memory image. Like the original, normal translation uses absolute addresses
+  (`xC0D` jumps, `9D0D` calls, operand mode E). "Save as ROM" produces relocatable code
+  (`xD0D`, `9D1D`, modes C/F).
+- **Execution matches.** 577 runs were recorded from the original: registers, flags, SP,
+  ports and RAM after each run. 559 replay identically in full, including the runs that
+  call ROM routines. Runtime errors happen in the same places. The other 17 differ only where an
+  original bug is fixed (see below).
+- **Files are interchangeable.** `.asm` and `.rom` files move freely between the two
+  programs.
 
 <details>
 <summary><b>Behaviour kept from the original</b> (the old manual doesn't fully describe it)</summary>
@@ -247,11 +262,11 @@ this implementation against that recorded data.
 </details>
 
 <details>
-<summary><b>Bugs of the original that are fixed</b></summary>
+<summary><b>Bugs of the original that are fixed</b> (reported to the author)</summary>
 
 | Original | Here |
 |----------|------|
-| `NOT` never sets N | N is set from the result |
+| `NOT` and `POP` never set N | N is set from the result |
 | `MUL` with large operands (`FFFF*FFFF`) stops with an integer-overflow error | Computed normally |
 | `IN`/`OUT` with port `(Rx)+` add 3 to Rx | Add 1 |
 | `data ""` crashes the program | Translation error |
@@ -261,23 +276,21 @@ this implementation against that recorded data.
 
 </details>
 
-**Built-in ROM.** This app ships its own ROM, written from scratch. It has the same 20
-routines (`SYSTEM 0`…`13`), the same register conventions and the same panel layout; only
-the digit font differs slightly. To use the original routines, open **ПЗУ → Загрузить ПЗУ
-из файла…** and pick `lampanel.rom`; the app remembers it.
+**ROM.** The app uses the original `lampanel.rom` by default. The ROM window also offers a
+newly written ROM with the same 20 routines (`SYSTEM 0`…`13`) and the same register
+conventions; only its digit font differs. Any other `.rom` file can be loaded too.
 
 ## Credits and license
 
 «ЛамПанель» was created by **Konstantin Yu. Polyakov**
 ([kpolyakov.spb.ru](https://kpolyakov.spb.ru/prog/lamp.htm)), building on E. A. Eremin's
-"E97" model. The name, the concept and the instruction set are his work.
+"E97" model. The name, the concept and the instruction set are his work. This version is
+published with his permission.
 
-This repository is a clean reimplementation: it contains none of the original program's
-code, ROM, examples or documentation. The original is free for non-commercial use, but
-redistributing it or modified copies requires the author's written permission. **Contact
-the author (kpolyakov@mail.ru) before you distribute this remake publicly.**
-
-The original program is not part of the repository. The tests compare against it
-only if you place a copy in `original/`, which is git-ignored.
-
-No license has been chosen for this code yet.
+- **Code:** the code of this project is licensed under the
+  [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change and share it for
+  any non-commercial purpose, including teaching. You must keep the required notices,
+  which credit the original author. Commercial use is not allowed.
+- **Original files:** `src/polyakov/` holds the ROM and example programs of the original
+  program. They are © K. Yu. Polyakov, included with his permission, and are not covered by
+  this project's license.

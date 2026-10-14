@@ -54,7 +54,7 @@ button svg { width: 16px; height: 16px; fill: currentColor; }
   padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 5;
 }
-.brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; margin-right: 6px; }
+.brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; margin-right: 6px; color: inherit; text-decoration: none; }
 .logo { width: 20px; height: 20px; border-radius: 5px; background:
   radial-gradient(circle at 30% 30%, var(--lamp-on) 22%, transparent 24%),
   radial-gradient(circle at 70% 70%, var(--lamp-on) 22%, transparent 24%),
@@ -193,6 +193,8 @@ button svg { width: 16px; height: 16px; fill: currentColor; }
 @media (max-width: 720px) { .rom-body { grid-template-columns: 1fr; grid-template-rows: 180px 1fr; } .rom-list { border-right: 0; border-bottom: 1px solid var(--line); } }
 .help { padding: 6px 20px 18px; overflow: auto; max-height: calc(88vh - 60px); }
 .help h3 { margin: 18px 0 6px; font-size: 15px; }
+.help a { color: var(--accent); }
+.help .credit { background: var(--cur); border-radius: 8px; padding: 8px 12px; }
 .help table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .help td, .help th { border-bottom: 1px solid var(--line); padding: 3px 8px; text-align: left; vertical-align: top; }
 .help code, .help td:first-child { font-family: var(--code); white-space: nowrap; }

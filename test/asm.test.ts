@@ -1,26 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { assemble, buildRom, decodeText, disasmRange, formatRom, parseRom } from '../src/asm.ts';
+import { assemble, buildRom, disasmRange, formatRom, parseRom } from '../src/asm.ts';
 import { buildDefaultRom } from '../src/rom.ts';
 import { Machine } from '../src/cpu.ts';
-import { EXAMPLES } from '../src/examples.ts';
+import { EXAMPLES, POLYAKOV_EXAMPLES } from '../src/examples.ts';
 
-const ORIGINAL = new URL('../original/', import.meta.url);
+// ROM and examples of the original program, included with the author's permission
+const POLYAKOV = new URL('../src/polyakov/', import.meta.url);
+const polyakovRom = () => parseRom(readFileSync(new URL('lampanel.rom', POLYAKOV), 'utf8'));
+const polyakovExample = (file: string) => readFileSync(new URL(`examples/${file}`, POLYAKOV), 'utf8');
 const words = (src: string, reloc = false) => {
   const r = assemble(src.split('|').join('\n'), 0, 0x100, reloc);
   assert.deepEqual(r.errors, [], src);
   return Array.from({ length: r.size >> 1 }, (_, i) => (r.bytes[2 * i] | (r.bytes[2 * i + 1] << 8)).toString(16).toUpperCase().padStart(4, '0')).join(' ');
 };
 
-test('original examples translate to the same bytes as in lampanel.exe', (t) => {
-  if (!existsSync(new URL('examples/', ORIGINAL))) return t.skip('no original/examples');
+test('original examples translate to the same bytes as in lampanel.exe', () => {
   // SHA-256 of each 256-byte memory image produced by lampanel.exe (the images themselves are not stored)
   const golden: Record<string, string> = JSON.parse(readFileSync(new URL('./examples-golden.json', import.meta.url), 'utf8'));
   for (const [name, sha] of Object.entries(golden)) {
-    const src = decodeText(readFileSync(new URL(`examples/${name}`, ORIGINAL)));
-    const r = assemble(src);
+    const r = assemble(polyakovExample(name));
     assert.deepEqual(r.errors, [], name);
     assert.equal(createHash('sha256').update(r.bytes).digest('hex'), sha, name);
   }
@@ -78,15 +79,13 @@ test('disassembler names like the original', () => {
   assert.deepEqual(text, ['MOV R0, (A)', 'JMP 0014', 'MOV (A), R0', 'JGE 0010', 'CALL 0010', 'MOV 12, R0', 'MOV PC+2, R0', 'MOV (PC-6), R1', 'DATA 0E01', 'STOP']);
 });
 
-test('ROM: text format round trip and the original lampanel.rom', (t) => {
+test('ROM: text format round trip and the original lampanel.rom', () => {
   const rom = buildDefaultRom();
   assert.equal(rom.length, 0x14);
   const again = parseRom(rom.map((r) => formatRom(r.name, r.words)).join(''));
   assert.deepEqual(again.map((r) => r.words), rom.map((r) => r.words));
 
-  const file = new URL('lampanel.rom', ORIGINAL);
-  if (!existsSync(file)) return t.skip('no original/lampanel.rom');
-  const orig = parseRom(decodeText(readFileSync(file)));
+  const orig = polyakovRom();
   assert.equal(orig.length, 0x14);
   assert.equal(orig[0].name, 'Очистка портов');
   const m = new Machine();
@@ -105,17 +104,22 @@ test('ROM: text format round trip and the original lampanel.rom', (t) => {
   }
 });
 
-test('bundled examples translate and stop', () => {
+test('bundled examples translate and stop, with both built-in ROMs', () => {
+  const all = [...EXAMPLES, ...POLYAKOV_EXAMPLES.map((e) => ({ ...e, code: polyakovExample(e.file) }))];
+  for (const romImage of [buildRom(polyakovRom()), buildRom(buildDefaultRom())]) {
+    const m = new Machine();
+    m.loadRom(romImage);
+    for (const ex of all) {
+      const r = assemble(ex.code);
+      assert.deepEqual(r.errors, [], ex.name);
+      m.reset(r.bytes);
+      let n = 0;
+      while (m.step() && n < 200000) n++;
+      assert.equal(m.halted, !ex.loop, ex.name);
+    }
+  }
   const m = new Machine();
   m.loadRom(buildRom(buildDefaultRom()));
-  for (const ex of EXAMPLES) {
-    const r = assemble(ex.code);
-    assert.deepEqual(r.errors, [], ex.name);
-    m.reset(r.bytes);
-    let n = 0;
-    while (m.step() && n < 200000) n++;
-    assert.equal(m.halted, !ex.loop, ex.name);
-  }
   m.reset(assemble(EXAMPLES.find((e) => e.name.includes('факториал'))!.code).bytes);
   while (m.step());
   assert.equal(m.r[0], 120);
