@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Lampanel
+Name[ru]=ЛамПанель
+Comment=Educational computer model with a lamp panel
+Comment[ru]=Учебная модель компьютера с ламповой панелью
+Exec=lampanel
+TryExec=lampanel
+Icon=lampanel
+Terminal=false
+Categories=Education;ComputerScience;
+StartupNotify=true
